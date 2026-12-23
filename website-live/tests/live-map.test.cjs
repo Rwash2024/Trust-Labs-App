@@ -1,0 +1,63 @@
+/* Run: node --test website-live/tests/*.test.cjs */
+const test = require('node:test');
+const assert = require('node:assert/strict');
+
+global.window = { TL_CHAT_CONFIG: { url: 'https://x.supabase.co', key: 'k' } };
+const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
+/* the site files are plain browser scripts: run them the way a page would, then read what they put on window */
+const load = f => vm.runInThisContext(fs.readFileSync(path.join(__dirname, '..', f), 'utf8'), { filename: f });
+load('live-map.js'); load('live-data.js');
+const M = window.TL_MAP, L = window.TL_LIVE;
+
+const realFetch = global.fetch;
+test.afterEach(() => { global.fetch = realFetch; });
+
+test('clean strips tags and quotes', () => {
+  assert.equal(M.clean('<b>"x"</b>'), 'bx/b');
+  assert.equal(M.clean(null), '');
+});
+
+const br = (governorate, name, sort_order, maps_url = null) =>
+  ({ governorate, name, address: 'شارع ' + name, phone: '0110', hours: '8ص - 11م', maps_url, sort_order });
+
+test('mapBranches groups by governorate in sort order', () => {
+  const out = M.mapBranches([br('القاهرة', 'أ', 1, 'https://m/a'), br('الجيزة', 'ب', 0, 'https://m/b'), br('القاهرة', 'ج', 2, 'https://m/c')]);
+  assert.deepEqual(out.map(g => g.gov), ['الجيزة', 'القاهرة']);
+  assert.equal(out[1].list.length, 2);
+  assert.deepEqual(out[1].list[0], { name: 'أ', address: 'شارع أ', phone: '0110', hours: '8ص - 11م', maps: 'https://m/a' });
+});
+
+test('mapBranches builds a search link when maps_url is empty', () => {
+  const [g] = M.mapBranches([br('القاهرة', 'فرع حلوان', 0, '')]);
+  assert.ok(g.list[0].maps.startsWith('https://www.google.com/maps/search/?api=1&query='));
+  assert.ok(g.list[0].maps.endsWith(encodeURIComponent('فرع حلوان شارع فرع حلوان')));
+});
+
+test('mapTests returns TL_TESTS shape', () => {
+  const out = M.mapTests([{ code: '259', name: '25-Hydroxy Vitamin D', price: '1440', popular: true }, { code: '1', name: 'CBC', price: 100, popular: false }]);
+  assert.deepEqual(out.all[0], ['259', '25-Hydroxy Vitamin D', 1440]);
+  assert.equal(typeof out.all[0][2], 'number');
+  assert.deepEqual(out.popular, ['259']);
+});
+
+test('mapSettings drops empty values', () => {
+  assert.deepEqual(M.mapSettings({ id: 1, hotline: '', whatsapp: '201277610492', contact_phones: [], email: null }), { whatsapp: '201277610492' });
+  assert.deepEqual(M.mapSettings({ contact_phones: ['01277610492', ''] }), { contact_phones: ['01277610492'] });
+});
+
+test('loadTable resolves null on network error', async () => {
+  global.fetch = () => Promise.reject(new Error('offline'));
+  assert.equal(await L.loadTable('branches?select=*'), null);
+});
+
+test('loadTable pages past 1000 rows', async () => {
+  const ranges = [];
+  global.fetch = (url, opts) => {
+    ranges.push(opts.headers.Range);
+    const n = ranges.length === 1 ? 1000 : 117;
+    return Promise.resolve({ ok: true, json: () => Promise.resolve(Array.from({ length: n }, (_, i) => ({ i }))) });
+  };
+  const rows = await L.loadTable('tests_local?select=code', { page: true });
+  assert.equal(rows.length, 1117);
+  assert.deepEqual(ranges, ['0-999', '1000-1999']);
+});
