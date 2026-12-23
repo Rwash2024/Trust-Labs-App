@@ -9,7 +9,8 @@
     "brand-assets": "node scripts/gen-pwa-icons.cjs && node scripts/gen-og-image.cjs",
     "lint": "oxlint",
     "test": "node --test",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "site:refresh": "node scripts/refresh-site-fallback.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.112.4",

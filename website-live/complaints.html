@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="description" content="سجّل شكوى أو اقتراح أو استفسار لمعمل ترست، وفريق الجودة هيتابع معاك."><link rel="canonical" href="https://www.trustlabseg.com/complaints.html"><meta property="og:type" content="website"><meta property="og:site_name" content="Trust Labs | معمل ترست"><meta property="og:locale" content="ar_EG"><meta property="og:title" content="شكاوى واقتراحات | Trust Labs"><meta property="og:description" content="سجّل شكوى أو اقتراح أو استفسار لمعمل ترست، وفريق الجودة هيتابع معاك."><meta property="og:url" content="https://www.trustlabseg.com/complaints.html"><meta property="og:image" content="https://www.trustlabseg.com/img/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#3CAF64"><link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png"><link rel="apple-touch-icon" href="/img/apple-touch-icon.png"><script async src="https://www.googletagmanager.com/gtag/js?id=G-0YNZ4YQL9C"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-0YNZ4YQL9C',{anonymize_ip:true});</script><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>شكاوى واقتراحات | Trust Labs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<script>document.documentElement.classList.add('js')</script>
+<meta name="color-scheme" content="light"><link rel="stylesheet" href="site.css"><link rel="stylesheet" href="inner.css">
+<style>
+.fwrap{max-width:680px;margin-inline:auto}
+.fe{color:#c0392b;font-size:13.5px;font-weight:700;margin-top:4px;display:block}
+.berr{background:#FDECEC;color:#A33;border-radius:12px;padding:10px 14px;font-weight:700;margin-top:14px;font-size:15px}
+.hp{position:absolute!important;left:-9999px;width:1px;height:1px;opacity:0}
+.field textarea.fld{min-height:130px;resize:vertical}
+.stars{display:flex;gap:6px;direction:ltr;justify-content:flex-end}
+.stars button{width:42px;height:42px;border:0;background:none;color:#D5E3DA;cursor:pointer;padding:0;transition:color .15s,transform .2s var(--ease)}
+.stars button svg{width:100%;height:100%;fill:currentColor}
+.stars button:hover{transform:scale(1.12)}
+.stars button.on{color:#F5B301}
+.sent{text-align:center;padding:24px 8px}
+.sent .ok{width:92px;height:92px;margin:0 auto 16px;border-radius:50%;background:var(--primary);display:grid;place-items:center}
+.sent .ok svg{width:48px;height:48px;color:#fff;stroke-dasharray:60;stroke-dashoffset:60;animation:dash .6s .3s forwards}
+.sent h2{font-size:28px;color:var(--ink);font-weight:900}.sent p{color:var(--muted);margin:8px 0 18px}
+</style>
+</head>
+<body data-page="complaints">
+<main>
+<section class="ihero" data-deco style="padding-bottom:50px"><div class="wrap">
+  <div class="crumbs"><a href="index.html">الرئيسية</a> / <a href="contact.html">تواصل معنا</a> / <span>شكاوى واقتراحات</span></div>
+  <h1>شكاوى <em style="font-style:normal;color:var(--primary-dark)">واقتراحات</em></h1>
+  <p class="lead">رأيك بيهمنا، احكيلنا عن تجربتك وإحنا هنسمعك.</p>
+</div></section>
+
+<section style="padding-block:40px 100px"><div class="wrap"><div class="fwrap">
+  <form class="panel" id="cf" novalidate>
+    <div class="seg" id="typeSeg" data-i="0" role="group" aria-label="نوع الرسالة" style="grid-template-columns:repeat(3,1fr)">
+      <button type="button" aria-pressed="true" data-t="شكوى">شكوى</button>
+      <button type="button" aria-pressed="false" data-t="اقتراح">اقتراح</button>
+      <button type="button" aria-pressed="false" data-t="استفسار">استفسار</button>
+    </div>
+    <div class="fgap" style="margin-top:20px">
+      <label class="field"><span>الاسم</span><input class="fld" id="nm" required maxlength="100" autocomplete="name" placeholder="اسمك بالكامل"></label>
+      <label class="field"><span>رقم الموبايل</span><input class="fld" id="ph" required inputmode="numeric" maxlength="11" autocomplete="tel" dir="ltr" style="text-align:right" placeholder="01xxxxxxxxx"><span class="fe" id="phE" hidden></span></label>
+      <label class="field"><span>الفرع (اختياري)</span><select class="fld" id="br"><option value="">مش محدد</option></select></label>
+      <div class="field"><span>قيّم تجربتك (اختياري)</span><div class="stars" id="stars" role="group" aria-label="تقييم"></div></div>
+      <label class="field"><span id="mL">تفاصيل الشكوى</span><textarea class="fld" id="msg" required maxlength="2000" placeholder="اكتب تفاصيل رسالتك هنا..."></textarea></label>
+    </div>
+    <input class="hp" type="text" id="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <div class="berr" id="err" hidden role="alert"></div>
+    <button class="btn btn-primary mag" id="go" type="submit" style="width:100%;margin-top:18px">إرسال</button>
+    <p style="text-align:center;color:var(--muted);font-size:14px;margin-top:14px">أو كلمنا على <b style="color:var(--ink)">16183</b> / <a href="https://wa.me/201277610492" target="_blank" rel="noopener" style="color:var(--primary-darker);font-weight:800">واتساب</a></p>
+  </form>
+  <div class="panel sent" id="sent" hidden>
+    <div class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></div>
+    <h2>تم استلام رسالتك</h2><p>هيتواصل معاك فريقنا في أقرب وقت. شكرًا لثقتك في Trust Labs.</p>
+    <button class="btn btn-ghost mag" id="again" type="button">إرسال رسالة تانية</button>
+  </div>
+</div></div></section>
+</main>
+<script src="data.js"></script><script src="site.js"></script><script src="minicart.js"></script><script src="extras.js"></script><script src="chat-config.js"></script><script src="live-map.js"></script><script src="live-data.js"></script><script src="forms.js"></script><script src="chat.js"></script><script src="vl.js"></script>
+<script>
+(() => {
+  const { $, $$ } = TL, F = TLForms; let type = 'شكوى', rating = 0, t0 = Date.now(), busy = false;
+  $('#br').insertAdjacentHTML('beforeend', TL_DATA.branches.flatMap(g => g.list.map(b => `<option value="${b.name}">${b.name}</option>`)).join(''));
+  const starSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>';
+  $('#stars').innerHTML = [1, 2, 3, 4, 5].map(n => `<button type="button" data-n="${n}" aria-label="${n} نجوم">${starSvg}</button>`).join('');
+  const paintStars = () => $$('#stars button').forEach(b => b.classList.toggle('on', +b.dataset.n <= rating));
+  $('#stars').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const n = +b.dataset.n; rating = rating === n ? 0 : n; paintStars(); });
+  $$('#typeSeg button').forEach((b, i) => b.addEventListener('click', () => { type = b.dataset.t; $('#typeSeg').dataset.i = i; $$('#typeSeg button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    $('#mL').textContent = 'تفاصيل ' + (type === 'شكوى' ? 'الشكوى' : type === 'اقتراح' ? 'الاقتراح' : 'الاستفسار'); }));
+  $('#ph').addEventListener('input', e => { e.target.value = F.cleanPhone(e.target.value); const er = e.target.value ? F.phoneError(e.target.value) : ''; $('#phE').hidden = !er; $('#phE').textContent = er; });
+  const showErr = m => { const e = $('#err'); e.hidden = !m; e.textContent = m || ''; };
+
+  $('#cf').addEventListener('submit', async ev => {
+    ev.preventDefault(); if (busy) return; showErr('');
+    const v = id => $('#' + id).value.trim();
+    if (!v('nm') || !v('msg')) return showErr('اكتب الاسم وتفاصيل رسالتك.');
+    const pe = F.phoneError(v('ph')); if (pe) { $('#phE').hidden = false; $('#phE').textContent = pe; $('#ph').focus(); return showErr('من فضلك اكتب رقم موبايل مصري صحيح.'); }
+    if ($('#hp').value || Date.now() - t0 < 2500) return showErr('حصل خطأ، حاول تاني بعد شوية.');
+    busy = true; const btn = $('#go'); btn.disabled = true; btn.textContent = 'جاري الإرسال...';
+    try {
+      await F.insert('complaints', { name: v('nm'), phone: v('ph'), type, branch_name: v('br') || null, rating: rating || null, message: v('msg') });
+      $('#cf').hidden = true; $('#sent').hidden = false; TL.confetti(); window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (e) {
+      console.error('complaint failed', e);
+      showErr(e.limited ? e.message : e.unavailable ? 'الخدمة مش متاحة دلوقتي، كلّمنا على الخط الساخن 16183.' : 'حصل خطأ، حاول تاني أو كلّمنا على الخط الساخن 16183.');
+    } finally { busy = false; btn.disabled = false; btn.textContent = 'إرسال'; }
+  });
+  $('#again').addEventListener('click', () => { $('#cf').reset(); rating = 0; paintStars(); $('#phE').hidden = true; $('#sent').hidden = true; $('#cf').hidden = false; t0 = Date.now(); });
+})();
+</script>
+</body>
+</html>

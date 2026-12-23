@@ -9,6 +9,7 @@ import FeaturedTestsTab from './FeaturedTestsTab'
 import BranchesTab from './BranchesTab'
 import PrepTab from './PrepTab'
 import AboutTab from './AboutTab'
+import SiteContentTab from './SiteContentTab'
 import SampleTrackingTab from './SampleTrackingTab'
 import NewsTab from './NewsTab'
 import PartnersTab from './PartnersTab'
@@ -41,6 +42,7 @@ const allTabs = [
   { key: 'news', label: 'أخبار المعمل' },
   { key: 'partners', label: 'شركاء النجاح' },
   { key: 'about', label: 'من نحن' },
+  { key: 'site', label: 'محتوى الموقع' },
 ]
 const tabs = allTabs.filter((t) => brand.features?.trustCard || !trustOnly.includes(t.key))
 const railTabs = tabs.filter((t) => t.icon)
@@ -65,6 +67,7 @@ export default function AdminDashboard() {
         {activeTab === 'news' && <NewsTab />}
         {activeTab === 'partners' && <PartnersTab />}
         {activeTab === 'about' && <AboutTab />}
+        {activeTab === 'site' && <SiteContentTab />}
         {activeTab === 'trust-card' && <TrustCardTab />}
         {activeTab === 'samples' && <SampleTrackingTab canManage />}
         {activeTab === 'bookings' && <BookingsTab />}

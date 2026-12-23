@@ -335,6 +335,30 @@ export async function adminSaveAboutContent(content) {
   if (error) throw error
 }
 
+// ---- محتوى الموقع: homepage banner + contact numbers (single row, read by the website and the app)
+export async function adminGetSiteSettings() {
+  const { data, error } = await requireClient().from('site_settings').select('*').eq('id', 1).maybeSingle()
+  if (error) throw error
+  return data
+}
+
+export async function adminSaveSiteSettings(s) {
+  const { error } = await requireClient()
+    .from('site_settings')
+    .upsert({
+      id: 1,
+      hero_title: s.hero_title,
+      hero_subtitle: s.hero_subtitle,
+      hero_button: s.hero_button,
+      hero_image_url: s.hero_image_url || null,
+      hotline: s.hotline,
+      whatsapp: s.whatsapp,
+      contact_phones: (s.contact_phones || []).filter(Boolean),
+      updated_at: new Date().toISOString(),
+    })
+  if (error) throw error
+}
+
 // ---- كارت الثقة — staff filling in a patient's (or a family member's)
 // medical file after a test/scan is done. Staff reads/writes patient_cards
 // and family_members directly (RLS already grants "authenticated" full
