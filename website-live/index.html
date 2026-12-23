@@ -45,7 +45,7 @@
     <div>
       <span class="eyebrow"><i class="pulse-dot" style="margin:0"></i>من أفضل 10 معامل تحاليل في مصر</span>
       <h1 id="h1"><span class="w"><span style="animation-delay:.9s">معمل</span></span> <span class="w"><span style="animation-delay:1.0s"><em>تثق به،</em></span></span><br><span class="w"><span style="animation-delay:1.15s">ونتيجة</span></span> <span class="w"><span style="animation-delay:1.25s">تطمئن</span></span> <span class="w"><span style="animation-delay:1.35s">عليها</span></span></h1>
-      <p class="lead rv">خبرة أكثر من 30 عامًا في التحاليل الطبية. احجز تحصيل منزلي أو موعد في أقرب فرع، وتابع نتيجتك أونلاين خطوة بخطوة.</p>
+      <p class="lead rv" data-set="hero_subtitle">خبرة أكثر من 30 عامًا في التحاليل الطبية. احجز تحصيل منزلي أو موعد في أقرب فرع، وتابع نتيجتك أونلاين خطوة بخطوة.</p>
       <div class="cta-row rv" style="--d:1">
         <a class="btn btn-primary mag" href="#book"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>احجز تحليل الآن</a>
         <a class="btn btn-ghost mag" href="#process"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>إزاي بتتم الزيارة</a>
@@ -71,6 +71,7 @@
     </div>
   </div>
 </section>
+<div class="wrap"><img data-set-src="hero_image_url" hidden alt="" style="display:block;width:100%;height:auto;border-radius:24px;margin:24px auto 0"></div>
 
 <div class="mq" aria-label="شركات التأمين والشركاء"><small>شركات تأمين وشركاء بنتعامل معاهم</small>
   <div class="track" id="track"></div>
@@ -377,6 +378,19 @@
     TL_LIVE.setCounter(st[0], A.founded); TL_LIVE.setCounter(st[1], A.branches); TL_LIVE.setCounter(st[2], A.cases);
   });
   TL_LIVE.loadAbout();
+})();
+</script>
+<script>
+/* hero title and button text from "محتوى الموقع" (the sub-text and banner image use data-set hooks);
+   the animated title is only replaced when the words really changed */
+(() => {
+  if (!window.TL_LIVE) return;
+  TL_LIVE.on('settings', () => {
+    const S = window.TL_SETTINGS, h1 = document.getElementById('h1');
+    if (S.hero_title && h1 && h1.textContent.replace(/\s+/g, '') !== S.hero_title.replace(/\s+/g, '')) h1.textContent = S.hero_title;
+    const btn = document.querySelector('.hero .btn-primary');
+    if (S.hero_button && btn && btn.lastChild) btn.lastChild.textContent = S.hero_button;
+  });
 })();
 </script>
 </body>

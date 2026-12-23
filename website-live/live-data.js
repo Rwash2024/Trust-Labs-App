@@ -76,7 +76,37 @@
     if (el.textContent.trim() !== '0') el.textContent = (el.dataset.plain ? s.n : s.n.toLocaleString('en')) + s.suffix;
   }
 
-  const api = { loadTable, on, fire, loadBranches, refreshCartPrices, loadTests, loadAbout, setCounter };
+  /* "محتوى الموقع" values into the page: [data-set="key"] text, [data-set-href="tel:key" | "wa:key"] links,
+     [data-set-src="key"] images (shown once they have a picture). A key the dashboard left empty changes nothing. */
+  const HREF = { tel: v => 'tel:' + v, wa: v => 'https://wa.me/' + v };
+  function applySettings(doc, S) {
+    if (!doc || !S) return;
+    doc.querySelectorAll('[data-set]').forEach(el => { const v = S[el.dataset.set]; if (v) el.textContent = v; });
+    doc.querySelectorAll('[data-set-href]').forEach(el => {
+      const [kind, key] = el.dataset.setHref.split(':'), v = S[key];
+      if (v && HREF[kind]) el.href = HREF[kind](v);
+    });
+    doc.querySelectorAll('[data-set-src]').forEach(el => { const v = S[el.dataset.setSrc]; if (v) { el.src = v; el.hidden = false; } });
+    /* the hotline / WhatsApp / contact number written anywhere else in the page (text and links) */
+    if (!doc.createTreeWalker || !doc.body) return;
+    const w = doc.createTreeWalker(doc.body, 4 /* NodeFilter.SHOW_TEXT */);
+    for (let n = w.nextNode(); n; n = w.nextNode()) { const t = M().swapNumbers(n.nodeValue, S); if (t !== n.nodeValue) n.nodeValue = t; }
+    doc.querySelectorAll('a[href]').forEach(a => { const h = a.getAttribute('href'), t = M().swapNumbers(h, S); if (t !== h) a.setAttribute('href', t); });
+  }
+
+  async function loadSettings() {
+    const rows = await loadTable('site_settings?select=*&id=eq.1');
+    if (!rows || !rows.length) return;
+    root.TL_SETTINGS = M().mapSettings(rows[0]);
+    applySettings(root.document, root.TL_SETTINGS);
+    fire('settings');
+  }
+
+  const api = { loadTable, on, fire, loadBranches, refreshCartPrices, loadTests, loadAbout, setCounter, applySettings, loadSettings };
   root.TL_LIVE = Object.assign(root.TL_LIVE || {}, api);
+  /* every page: hero text and contact numbers follow the dashboard */
+  if (root.document && root.document.readyState) {
+    if (root.document.readyState === 'loading') root.document.addEventListener('DOMContentLoaded', loadSettings); else loadSettings();
+  }
   if (typeof module !== 'undefined' && module.exports) module.exports = root.TL_LIVE;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -59,7 +59,19 @@
     return out;
   }
 
-  const api = { clean, mapBranches, mapTests, mapAbout, mapSettings, parseStat };
+  /* the numbers written into the site today; swapNumbers turns them into the dashboard's (whole numbers only) */
+  const BUILT_IN = { hotline: '16183', whatsapp: '201277610492', contact: '01277610492' };
+  function swapNumbers(text, S) {
+    const s = S || {}, to = { hotline: s.hotline, whatsapp: s.whatsapp, contact: (s.contact_phones || [])[0] };
+    let out = String(text);
+    Object.keys(BUILT_IN).forEach(k => {
+      if (!to[k] || to[k] === BUILT_IN[k]) return;
+      out = out.replace(new RegExp('(^|\\D)' + BUILT_IN[k] + '(?!\\d)', 'g'), (m, pre) => pre + to[k]);
+    });
+    return out;
+  }
+
+  const api = { clean, mapBranches, mapTests, mapAbout, mapSettings, parseStat, swapNumbers, BUILT_IN };
   root.TL_MAP = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

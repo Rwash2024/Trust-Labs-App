@@ -4,7 +4,11 @@
      from the real branches / tests / packages / prep data, so the chat is never dead. */
 (() => {
   const cfg = window.TL_CHAT_CONFIG || {};
-  const WA = '201277610492', HOT = '16183', APP = 'https://app.trustlabseg.com/?utm_source=website&utm_medium=chat&utm_campaign=app_promo';
+  /* WhatsApp + hotline follow the "محتوى الموقع" tab of the app's dashboard once live-data.js has loaded it */
+  let WA = '201277610492', HOT = '16183';
+  const useSettings = () => { const S = window.TL_SETTINGS || {}; if (S.whatsapp) WA = S.whatsapp; if (S.hotline) HOT = S.hotline; };
+  useSettings(); addEventListener('tl-settings', useSettings);
+  const APP = 'https://app.trustlabseg.com/?utm_source=website&utm_medium=chat&utm_campaign=app_promo';
   const RES = 'http://webresults.trustlabseg.com/Login/Index/?Type=';
   const $ = (s, r = document) => r.querySelector(s);
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));

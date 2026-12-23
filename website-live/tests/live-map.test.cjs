@@ -156,3 +156,51 @@ test('setCounter rewrites a counter that already finished', () => {
   L.setCounter(el, 'كتير');
   assert.equal(el.textContent, '800K+');
 });
+
+/* minimal stand-in for document: querySelectorAll('[data-set]') etc. by dataset key */
+const fakeRoot = els => ({ querySelectorAll: sel => {
+  const key = { '[data-set]': 'set', '[data-set-href]': 'setHref', '[data-set-src]': 'setSrc' }[sel];
+  return els.filter(e => key in e.dataset);
+} });
+
+test('applySettings leaves elements alone for missing keys', () => {
+  const t = { dataset: { set: 'hotline' }, textContent: '16183' };
+  const a = { dataset: { setHref: 'tel:hotline' }, href: 'tel:16183' };
+  L.applySettings(fakeRoot([t, a]), { whatsapp: '201000000000' });
+  assert.equal(t.textContent, '16183');
+  assert.equal(a.href, 'tel:16183');
+});
+
+test('applySettings fills text, tel and WhatsApp links, and the banner image', () => {
+  const t = { dataset: { set: 'hotline' }, textContent: '16183' };
+  const tel = { dataset: { setHref: 'tel:hotline' }, href: '' };
+  const wa = { dataset: { setHref: 'wa:whatsapp' }, href: '' };
+  const img = { dataset: { setSrc: 'hero_image_url' }, src: '', hidden: true };
+  L.applySettings(fakeRoot([t, tel, wa, img]), { hotline: '19999', whatsapp: '201000000000', hero_image_url: 'https://cdn/b.webp' });
+  assert.equal(t.textContent, '19999');
+  assert.equal(tel.href, 'tel:19999');
+  assert.equal(wa.href, 'https://wa.me/201000000000');
+  assert.equal(img.src, 'https://cdn/b.webp');
+  assert.equal(img.hidden, false);
+});
+
+test('loadSettings publishes TL_SETTINGS and fires tl-settings', async () => {
+  events.length = 0; delete window.TL_SETTINGS;
+  window.document = fakeRoot([]);
+  global.fetch = respond([{ id: 1, hotline: '16183', whatsapp: '' }]);
+  await L.loadSettings();
+  assert.deepEqual(window.TL_SETTINGS, { hotline: '16183' });
+  assert.deepEqual(events, ['tl-settings']);
+});
+
+test('swapNumbers replaces the old hotline, WhatsApp and contact number', () => {
+  const S = { hotline: '19999', whatsapp: '201000000000', contact_phones: ['01000000000'] };
+  assert.equal(M.swapNumbers('كلّمنا على 16183 أو tel:16183', S), 'كلّمنا على 19999 أو tel:19999');
+  assert.equal(M.swapNumbers('https://wa.me/201277610492?text=hi', S), 'https://wa.me/201000000000?text=hi');
+  assert.equal(M.swapNumbers('واتساب 01277610492', S), 'واتساب 01000000000');
+  assert.equal(M.swapNumbers('160183 216183', S), '160183 216183');
+});
+
+test('swapNumbers keeps numbers the dashboard left empty', () => {
+  assert.equal(M.swapNumbers('16183 / 201277610492', {}), '16183 / 201277610492');
+});
