@@ -27,7 +27,18 @@
   const on = (name, fn) => root.addEventListener && root.addEventListener('tl-' + name, fn);
   const fire = name => root.dispatchEvent && root.dispatchEvent(new Event('tl-' + name));
 
-  const api = { loadTable, on, fire };
+  const M = () => root.TL_MAP;
+  /* swap the contents, not the array: page code that already holds a reference sees the new data */
+  const replace = (arr, list) => { arr.splice(0, arr.length, ...list); };
+
+  async function loadBranches() {
+    const rows = await loadTable('branches?select=governorate,name,address,phone,hours,maps_url,sort_order&order=sort_order');
+    if (!rows || !rows.length || !root.TL_DATA || !Array.isArray(root.TL_DATA.branches)) return;
+    replace(root.TL_DATA.branches, M().mapBranches(rows));
+    fire('branches');
+  }
+
+  const api = { loadTable, on, fire, loadBranches };
   root.TL_LIVE = Object.assign(root.TL_LIVE || {}, api);
   if (typeof module !== 'undefined' && module.exports) module.exports = root.TL_LIVE;
 })(typeof window !== 'undefined' ? window : globalThis);

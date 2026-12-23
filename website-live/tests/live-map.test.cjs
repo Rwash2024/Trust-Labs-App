@@ -61,3 +61,29 @@ test('loadTable pages past 1000 rows', async () => {
   assert.equal(rows.length, 1117);
   assert.deepEqual(ranges, ['0-999', '1000-1999']);
 });
+
+/* ---- live loaders: fake page state ---- */
+const events = [];
+window.dispatchEvent = e => { events.push(e.type); return true; };
+const respond = rows => () => Promise.resolve({ ok: true, json: () => Promise.resolve(rows) });
+
+test('loadBranches keeps fallback when fetch returns []', async () => {
+  const before = [{ gov: 'القاهرة', list: [{ name: 'x' }] }];
+  window.TL_DATA = { branches: before.slice() };
+  events.length = 0;
+  global.fetch = respond([]);
+  await L.loadBranches();
+  assert.deepEqual(window.TL_DATA.branches, before);
+  assert.deepEqual(events, []);
+});
+
+test('loadBranches replaces the list in place and fires tl-branches', async () => {
+  const arr = [{ gov: 'old', list: [] }];
+  window.TL_DATA = { branches: arr };
+  events.length = 0;
+  global.fetch = respond([br('الجيزة', 'فرع الدقي', 0, 'https://m/d')]);
+  await L.loadBranches();
+  assert.equal(window.TL_DATA.branches, arr);
+  assert.equal(arr[0].gov, 'الجيزة');
+  assert.deepEqual(events, ['tl-branches']);
+});

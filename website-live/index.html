@@ -347,6 +347,25 @@
   $('#track').innerHTML = set + set + set + set;
 })();
 </script>
-<script src="minicart.js"></script><script src="extras.js"></script><script src="chat-config.js"></script><script src="chat.js"></script><script src="vl.js"></script>
+<script src="minicart.js"></script><script src="extras.js"></script><script src="chat-config.js"></script><script src="chat.js"></script><script src="vl.js"></script><script src="live-map.js"></script><script src="live-data.js"></script>
+<script>
+/* homepage branch cards: same three branches, but address and phone come from the app's dashboard */
+(() => {
+  if (!window.TL_LIVE) return;
+  TL_LIVE.loadTable('branches?select=governorate,name,address,phone,hours,maps_url,sort_order&order=sort_order').then(rows => {
+    if (!rows || !rows.length) return;
+    const all = TL_MAP.mapBranches(rows).flatMap(g => g.list);
+    document.querySelectorAll('#branches .br').forEach(card => {
+      const b = all.find(x => x.name === card.querySelector('h3').textContent.trim());
+      if (!b) return;
+      card.querySelector('p').textContent = b.address;
+      const tel = card.querySelector('a[href^="tel:"]');
+      if (tel && b.phone) { tel.href = 'tel:' + b.phone; tel.lastChild.textContent = b.phone; }
+    });
+    const more = document.querySelector('#branches .more a');
+    if (more) more.textContent = 'كل الفروع (' + all.length + ')';
+  });
+})();
+</script>
 </body>
 </html>

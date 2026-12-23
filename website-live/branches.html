@@ -21,7 +21,7 @@
   <div class="br2 swap" id="grid"></div>
 </div></section>
 </main>
-<script src="data.js"></script><script src="site.js"></script><script src="minicart.js"></script><script src="extras.js"></script><script src="chat-config.js"></script><script src="chat.js"></script><script src="vl.js"></script>
+<script src="data.js"></script><script src="site.js"></script><script src="minicart.js"></script><script src="extras.js"></script><script src="chat-config.js"></script><script src="live-map.js"></script><script src="live-data.js"></script><script src="chat.js"></script><script src="vl.js"></script>
 <script>
 (() => {
   const { $, ic, init } = TL, G = TL_DATA.branches;
@@ -36,9 +36,11 @@
     const a = h24(m[1], m[2]), b = h24(m[3], m[4]);
     return hr >= a && hr < b ? { on: true, t: 'مفتوح الآن' } : { on: false, t: 'مغلق الآن' };
   };
-  const all = G.flatMap(x => x.list.map(b => ({ ...b, gov: x.gov })));
+  const flat = () => G.flatMap(x => x.list.map(b => ({ ...b, gov: x.gov })));
+  let all = flat();
   const pills = $('#pills'), grid = $('#grid');
   const draw = () => {
+    all = flat();
     const govs = [['all', 'الكل', all.length], ...G.map(x => [x.gov, x.gov, x.list.length])];
     pills.innerHTML = govs.map(([k, t, n]) => `<button class="pill" aria-pressed="${k === gov}" data-k="${k}">${t}<small>${n}</small></button>`).join('');
     const qq = q.trim();
@@ -57,6 +59,8 @@
   pills.addEventListener('click', e => { const b = e.target.closest('.pill'); if (b) { gov = b.dataset.k; draw(); } });
   $('#q').addEventListener('input', e => { q = e.target.value; draw(); });
   draw();
+  /* branches edited in the app's dashboard replace the built-in list as soon as they load */
+  if (window.TL_LIVE) { TL_LIVE.on('branches', () => { if (gov !== 'all' && !G.some(x => x.gov === gov)) gov = 'all'; draw(); }); TL_LIVE.loadBranches(); }
 })();
 </script>
 </body>
