@@ -204,3 +204,20 @@ test('swapNumbers replaces the old hotline, WhatsApp and contact number', () => 
 test('swapNumbers keeps numbers the dashboard left empty', () => {
   assert.equal(M.swapNumbers('16183 / 201277610492', {}), '16183 / 201277610492');
 });
+
+/* ---- final review fixes ---- */
+test('setCartPrice updates one saved cart item (homepage test cards)', () => {
+  store.tl_mock_cart = JSON.stringify([{ id: 'idx-Homocysteine', name: 'Homocysteine', price: 1505 }, { id: 't1', price: 5 }]);
+  L.setCartPrice('idx-Homocysteine', 1600);
+  const cart = JSON.parse(store.tl_mock_cart);
+  assert.equal(cart[0].price, 1600);
+  assert.equal(cart[1].price, 5);
+});
+
+test('loadTests pages on a stable order (name, then code)', async () => {
+  window.TL_TESTS = { all: [], popular: [] };
+  let url = '';
+  global.fetch = u => { url = u; return Promise.resolve({ ok: true, json: () => Promise.resolve([{ code: '1', name: 'A', price: 1, popular: false }]) }); };
+  await L.loadTests();
+  assert.ok(url.includes('order=name,code'), url);
+});

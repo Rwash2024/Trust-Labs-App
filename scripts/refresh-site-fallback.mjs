@@ -29,7 +29,7 @@ const [branches, packages, prep, testRows] = await Promise.all([
   table('branches?select=governorate,name,address,phone,hours,maps_url,sort_order&order=sort_order'),
   table('packages_local?select=id,name,price,test_count,tests&order=sort_order'),
   table('prep_instructions?select=test_name,instruction'),
-  table('tests_local?select=code,name,price,popular&order=name', true),
+  table('tests_local?select=code,name,price,popular&order=name,code', true),
 ])
 // an empty answer means something is wrong upstream: never replace a good fallback with nothing
 for (const [name, rows] of Object.entries({ branches, packages, prep, tests: testRows })) {

@@ -107,9 +107,9 @@
 <section id="tests"><div class="wrap">
   <div class="head rv"><div class="kicker">الأكثر طلبًا</div><h2 class="t">تحاليل بتفرق في متابعة صحتك</h2></div>
   <div class="tests">
-    <article class="test tilt rv" style="--d:0"><span class="tag">القلب</span><h3>Homocysteine</h3><p>مؤشر مهم لصحة القلب والأوعية الدموية ومستويات فيتامين B.</p><div class="row"><div class="price">1,505 <small>ج.م</small></div><button class="add" aria-label="أضف Homocysteine للحجز"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button></div></article>
-    <article class="test tilt rv" style="--d:1"><span class="tag">السكر</span><h3>HOMA-IR</h3><p>قياس مقاومة الأنسولين، خطوة أساسية لمتابعة السكر والتمثيل الغذائي.</p><div class="row"><div class="price">706 <small>ج.م</small></div><button class="add" aria-label="أضف HOMA-IR للحجز"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button></div></article>
-    <article class="test tilt rv" style="--d:2"><span class="tag">التغذية</span><h3>Food Print 60</h3><p>اكتشف حساسية جسمك من 60 نوع أكل وحسّن نظامك الغذائي.</p><div class="row"><div class="price">7,200 <small>ج.م</small></div><button class="add" aria-label="أضف Food Print 60 للحجز"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button></div></article>
+    <article class="test tilt rv" data-code="13003" style="--d:0"><span class="tag">القلب</span><h3>Homocysteine</h3><p>مؤشر مهم لصحة القلب والأوعية الدموية ومستويات فيتامين B.</p><div class="row"><div class="price">1,505 <small>ج.م</small></div><button class="add" aria-label="أضف Homocysteine للحجز"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button></div></article>
+    <article class="test tilt rv" data-code="23422" style="--d:1"><span class="tag">السكر</span><h3>HOMA-IR</h3><p>قياس مقاومة الأنسولين، خطوة أساسية لمتابعة السكر والتمثيل الغذائي.</p><div class="row"><div class="price">706 <small>ج.م</small></div><button class="add" aria-label="أضف HOMA-IR للحجز"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button></div></article>
+    <article class="test tilt rv" data-code="1409850" style="--d:2"><span class="tag">التغذية</span><h3>Food Print 60</h3><p>اكتشف حساسية جسمك من 60 نوع أكل وحسّن نظامك الغذائي.</p><div class="row"><div class="price">7,200 <small>ج.م</small></div><button class="add" aria-label="أضف Food Print 60 للحجز"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button></div></article>
     <article class="test tilt rv" style="--d:3"><span class="tag">الحمل</span><h3>NIPT</h3><p>فحص ما قبل الولادة غير الجراحي، نتيجة دقيقة وآمنة من عينة دم بسيطة.</p><div class="row"><div class="price"><small>السعر عند الحجز</small></div><button class="add" aria-label="أضف NIPT للحجز"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button></div></article>
   </div>
 </div></section>
@@ -378,6 +378,25 @@
     TL_LIVE.setCounter(st[0], A.founded); TL_LIVE.setCounter(st[1], A.branches); TL_LIVE.setCounter(st[2], A.cases);
   });
   TL_LIVE.loadAbout();
+})();
+</script>
+<script>
+/* "الأكثر طلبًا" cards: prices from the tests tab of the app's dashboard (matched by test code) */
+(() => {
+  if (!window.TL_LIVE) return;
+  const cards = [...document.querySelectorAll('#tests .test[data-code]')];
+  if (!cards.length) return;
+  TL_LIVE.loadTable('tests_local?select=code,price&code=in.(' + cards.map(c => c.dataset.code).join(',') + ')').then(rows => {
+    if (!rows) return;
+    cards.forEach(card => {
+      const r = rows.find(x => String(x.code) === card.dataset.code), price = r && Number(r.price);
+      if (!(price > 0)) return;
+      const el = card.querySelector('.price');
+      if (el && el.firstChild) el.firstChild.textContent = price.toLocaleString('en') + ' ';
+      TL_LIVE.setCartPrice('idx-' + card.querySelector('h3').textContent.trim(), price);
+    });
+    window.dispatchEvent(new Event('tl-cart'));
+  });
 })();
 </script>
 <script>

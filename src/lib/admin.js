@@ -354,7 +354,6 @@ export async function adminSaveSiteSettings(s) {
       hotline: s.hotline,
       whatsapp: s.whatsapp,
       contact_phones: (s.contact_phones || []).filter(Boolean),
-      email: s.email || null,
       updated_at: new Date().toISOString(),
     })
   if (error) throw error

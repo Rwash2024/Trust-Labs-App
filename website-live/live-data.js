@@ -48,8 +48,19 @@
     } catch (e) {}
   }
 
+  /* one saved cart item gets a new price (used by the homepage test cards, ids 'idx-<name>') */
+  function setCartPrice(id, price) {
+    try {
+      const cart = JSON.parse(root.localStorage.getItem('tl_mock_cart')) || [];
+      const it = cart.find(x => x.id === id);
+      if (!it || !(price > 0)) return;
+      it.price = price;
+      root.localStorage.setItem('tl_mock_cart', JSON.stringify(cart));
+    } catch (e) {}
+  }
+
   async function loadTests() {
-    const rows = await loadTable('tests_local?select=code,name,price,popular&order=name', { page: true });
+    const rows = await loadTable('tests_local?select=code,name,price,popular&order=name,code', { page: true });
     const T = root.TL_TESTS;
     if (!rows || !rows.length || !T || !Array.isArray(T.all)) return;
     const live = M().mapTests(rows);
@@ -102,7 +113,7 @@
     fire('settings');
   }
 
-  const api = { loadTable, on, fire, loadBranches, refreshCartPrices, loadTests, loadAbout, setCounter, applySettings, loadSettings };
+  const api = { loadTable, on, fire, loadBranches, refreshCartPrices, loadTests, loadAbout, setCounter, applySettings, loadSettings, setCartPrice };
   root.TL_LIVE = Object.assign(root.TL_LIVE || {}, api);
   /* every page: hero text and contact numbers follow the dashboard */
   if (root.document && root.document.readyState) {

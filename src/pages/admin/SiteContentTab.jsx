@@ -12,7 +12,6 @@ const defaults = {
   hotline: '16183',
   whatsapp: '201277610492',
   contact_phones: ['01277610492'],
-  email: '',
 }
 
 const digits = (v) => normalizeDigits(v || '').replace(/\D/g, '')
@@ -41,7 +40,7 @@ export default function SiteContentTab() {
   }, [])
 
   const update = (field, value) => setS({ ...s, [field]: value })
-  const updatePhone = (i, value) => update('contact_phones', s.contact_phones.map((p, k) => (k === i ? digits(value) : p)))
+  const updatePhone = (i, value) => update('contact_phones', [digits(value)])
 
   const handleSave = async (e) => {
     e.preventDefault()
@@ -60,7 +59,8 @@ export default function SiteContentTab() {
     }
   }
 
-  if (loading || !s) return <p className="admin-loading">جاري التحميل...</p>
+  if (loading) return <p className="admin-loading">جاري التحميل...</p>
+  if (!s) return <p className="admin-error">مش قادر أفتح محتوى الموقع: {error}</p>
 
   return (
     <div>
@@ -115,27 +115,9 @@ export default function SiteContentTab() {
             <input required dir="ltr" inputMode="numeric" value={s.whatsapp || ''} onChange={(e) => update('whatsapp', digits(e.target.value))} />
           </label>
         </div>
-        {s.contact_phones.map((p, i) => (
-          <div className="admin-form__row" key={i}>
-            <label>
-              <span>رقم تواصل {i + 1}</span>
-              <input dir="ltr" inputMode="numeric" value={p} onChange={(e) => updatePhone(i, e.target.value)} />
-            </label>
-            <div className="admin-form__actions">
-              <button type="button" className="admin-btn admin-btn--sm admin-btn--danger" onClick={() => update('contact_phones', s.contact_phones.filter((_, k) => k !== i))}>
-                حذف
-              </button>
-            </div>
-          </div>
-        ))}
-        <div className="admin-form__actions">
-          <button type="button" className="admin-btn admin-btn--sm" onClick={() => update('contact_phones', [...s.contact_phones, ''])}>
-            + رقم تواصل
-          </button>
-        </div>
         <label>
-          <span>الإيميل (اختياري)</span>
-          <input type="email" dir="ltr" value={s.email || ''} onChange={(e) => update('email', e.target.value)} />
+          <span>رقم التواصل (اللي ظاهر في صفحة تواصل معنا)</span>
+          <input dir="ltr" inputMode="numeric" value={s.contact_phones[0] || ''} onChange={(e) => updatePhone(0, e.target.value)} />
         </label>
         <p className="admin-form__hint">رقم كل فرع ولينك الخريطة بتاعه بيتعدلوا من تبويب الفروع.</p>
 

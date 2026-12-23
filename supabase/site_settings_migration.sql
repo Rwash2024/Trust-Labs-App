@@ -1,6 +1,6 @@
 -- Trust Labs — "محتوى الموقع": homepage banner + contact numbers, edited in the app's admin
 -- dashboard and read by both the website (website-live/live-data.js) and the app
--- (src/lib/siteSettings.js). Single row (id = 1), same pattern as about_content.
+-- (src/lib/siteNumbers.js). Single row (id = 1), same pattern as about_content.
 -- Apply with the SQL editor or `psql -f supabase/site_settings_migration.sql` (never inline).
 
 create table if not exists site_settings (
