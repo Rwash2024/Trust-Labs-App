@@ -22,11 +22,23 @@
     return { all, popular };
   }
 
+  /* images the app ships itself are stored as "/assets/..."; on the website they live on the app's domain */
+  const APP = 'https://app.trustlabseg.com';
+  const absUrl = u => (typeof u === 'string' && u.startsWith('/') && !u.startsWith('//') ? APP + u : u);
   const cleanList = v => (Array.isArray(v) ? v : []).map(o => {
     const out = {};
-    Object.keys(o || {}).forEach(k => { out[k] = o[k] == null ? null : clean(o[k]); });
+    Object.keys(o || {}).forEach(k => { out[k] = o[k] == null ? null : clean(/_url$/.test(k) ? absUrl(o[k]) : o[k]); });
     return out;
   });
+
+  /* "+800K" -> {n:800, suffix:'K+'} (the counters show number then suffix); null when there is no number */
+  function parseStat(s) {
+    const t = clean(s).trim(), m = t.match(/\d+/);
+    if (!m) return null;
+    const rest = t.replace(m[0], '').replace(/\s+/g, '');
+    const plus = rest.includes('+'), letters = rest.replace(/\+/g, '');
+    return { n: Number(m[0]), suffix: letters + (plus ? '+' : '') };
+  }
 
   function mapAbout(row) {
     const r = row || {};
@@ -47,7 +59,7 @@
     return out;
   }
 
-  const api = { clean, mapBranches, mapTests, mapAbout, mapSettings };
+  const api = { clean, mapBranches, mapTests, mapAbout, mapSettings, parseStat };
   root.TL_MAP = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

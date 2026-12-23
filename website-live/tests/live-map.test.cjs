@@ -112,3 +112,47 @@ test('loadTests replaces arrays in place', async () => {
   assert.deepEqual(popular, ['259']);
   assert.deepEqual(events, ['tl-tests', 'tl-cart']);
 });
+
+test('mapAbout keeps stat strings as written', () => {
+  const a = M.mapAbout({ cases_count: '+800K', founded_year: '1989', branches_count: '24' });
+  assert.equal(a.cases, '+800K');
+  assert.deepEqual(a.team, []);
+  assert.deepEqual(a.story, ['', '']);
+});
+
+test('parseStat splits number and suffix for the counters', () => {
+  assert.deepEqual(M.parseStat('+800K'), { n: 800, suffix: 'K+' });
+  assert.deepEqual(M.parseStat('24'), { n: 24, suffix: '' });
+  assert.deepEqual(M.parseStat('30+'), { n: 30, suffix: '+' });
+  assert.equal(M.parseStat('كتير'), null);
+});
+
+test('mapAbout points app-relative image paths at the app', () => {
+  const a = M.mapAbout({ team: [{ name: 'x', title: 'y', photo_url: '/assets/a.png' }], accreditations: [{ name: 'ISO', logo_url: 'https://cdn/x.png' }] });
+  assert.equal(a.team[0].photo_url, 'https://app.trustlabseg.com/assets/a.png');
+  assert.equal(a.accreditations[0].logo_url, 'https://cdn/x.png');
+});
+
+test('loadAbout publishes TL_ABOUT and fires tl-about', async () => {
+  events.length = 0; delete window.TL_ABOUT;
+  global.fetch = respond([{ id: 1, tagline: 'شعار', founded_year: '1989' }]);
+  await L.loadAbout();
+  assert.equal(window.TL_ABOUT.tagline, 'شعار');
+  assert.deepEqual(events, ['tl-about']);
+});
+
+test('setCounter retargets a counter that has not run yet', () => {
+  const el = { dataset: { count: '500', suffix: 'K+' }, textContent: '0' };
+  L.setCounter(el, '24');
+  assert.equal(el.dataset.count, '24');
+  assert.equal(el.dataset.suffix, undefined);
+  assert.equal(el.textContent, '0');
+});
+
+test('setCounter rewrites a counter that already finished', () => {
+  const el = { dataset: { count: '500', suffix: 'K+' }, textContent: '500K+' };
+  L.setCounter(el, '+800K');
+  assert.equal(el.textContent, '800K+');
+  L.setCounter(el, 'كتير');
+  assert.equal(el.textContent, '800K+');
+});

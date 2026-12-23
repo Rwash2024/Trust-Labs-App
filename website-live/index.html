@@ -253,12 +253,13 @@
   /* count up */
   const co = new IntersectionObserver(es => es.forEach(e => {
     if (!e.isIntersecting) return; co.unobserve(e.target);
-    const el = e.target, to = +el.dataset.count, suf = el.dataset.suffix || '', plain = el.dataset.plain;
+    /* target and suffix are re-read every frame: the dashboard value can arrive mid-animation */
+    const el = e.target, to = () => +el.dataset.count, suf = () => el.dataset.suffix || '', plain = el.dataset.plain;
     const t0 = performance.now(), dur = 1800;
-    const tick = t => { const k = Math.min(1, (t - t0) / dur), v = Math.round(to * (1 - Math.pow(1 - k, 4)));
-      el.textContent = (plain ? v : v.toLocaleString('en')) + (k === 1 ? suf : ''); if (k < 1) requestAnimationFrame(tick); };
-    reduce ? (el.textContent = (plain ? to : to) + suf) : requestAnimationFrame(tick);
-    setTimeout(() => { el.textContent = (plain ? to : to.toLocaleString('en')) + suf; }, 2000);
+    const tick = t => { const k = Math.min(1, (t - t0) / dur), v = Math.round(to() * (1 - Math.pow(1 - k, 4)));
+      el.textContent = (plain ? v : v.toLocaleString('en')) + (k === 1 ? suf() : ''); if (k < 1) requestAnimationFrame(tick); };
+    reduce ? (el.textContent = to() + suf()) : requestAnimationFrame(tick);
+    setTimeout(() => { el.textContent = (plain ? to() : to().toLocaleString('en')) + suf(); }, 2000);
   }), { threshold: .6 });
   $$('[data-count]').forEach(el => co.observe(el));
 
@@ -365,6 +366,17 @@
     const more = document.querySelector('#branches .more a');
     if (more) more.textContent = 'كل الفروع (' + all.length + ')';
   });
+})();
+</script>
+<script>
+/* hero counters (founded / branches / cases) follow the "من نحن" tab of the app's dashboard */
+(() => {
+  if (!window.TL_LIVE) return;
+  TL_LIVE.on('about', () => {
+    const A = window.TL_ABOUT, st = document.querySelectorAll('.hero [data-count]');
+    TL_LIVE.setCounter(st[0], A.founded); TL_LIVE.setCounter(st[1], A.branches); TL_LIVE.setCounter(st[2], A.cases);
+  });
+  TL_LIVE.loadAbout();
 })();
 </script>
 </body>

@@ -60,7 +60,23 @@
     fire('cart');
   }
 
-  const api = { loadTable, on, fire, loadBranches, refreshCartPrices, loadTests };
+  async function loadAbout() {
+    const rows = await loadTable('about_content?select=*&id=eq.1');
+    if (!rows || !rows.length) return;
+    root.TL_ABOUT = M().mapAbout(rows[0]);
+    fire('about');
+  }
+
+  /* a [data-count] counter (site.js animates it when it scrolls into view): point it at a dashboard value like "+800K" */
+  function setCounter(el, value) {
+    const s = el && M().parseStat(value);
+    if (!s) return;
+    el.dataset.count = String(s.n);
+    if (s.suffix) el.dataset.suffix = s.suffix; else delete el.dataset.suffix;
+    if (el.textContent.trim() !== '0') el.textContent = (el.dataset.plain ? s.n : s.n.toLocaleString('en')) + s.suffix;
+  }
+
+  const api = { loadTable, on, fire, loadBranches, refreshCartPrices, loadTests, loadAbout, setCounter };
   root.TL_LIVE = Object.assign(root.TL_LIVE || {}, api);
   if (typeof module !== 'undefined' && module.exports) module.exports = root.TL_LIVE;
 })(typeof window !== 'undefined' ? window : globalThis);

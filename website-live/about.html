@@ -81,7 +81,7 @@
   </div>
 </div></section>
 </main>
-<script src="data.js"></script><script src="site.js"></script><script src="minicart.js"></script><script src="extras.js"></script><script src="chat-config.js"></script><script src="chat.js"></script><script src="vl.js"></script>
+<script src="data.js"></script><script src="site.js"></script><script src="minicart.js"></script><script src="extras.js"></script><script src="chat-config.js"></script><script src="live-map.js"></script><script src="live-data.js"></script><script src="chat.js"></script><script src="vl.js"></script>
 <script>
 (() => {
   const { $, ic, init } = TL;
@@ -89,9 +89,32 @@
     [ic.heart, 'رعاية صحية استثنائية', 'أعلى معايير الرعاية المعملية، بما يضمن الدقة والموثوقية في كل تحليل.'],
     [ic.clock, 'تشخيص دقيق في وقته', 'عمليات مصممة لنتايج سريعة ودقيقة تدعم القرارات الطبية وتزود رضا المرضى.'],
     [ic.star, 'فريق متخصص ومؤهل', 'متخصصين مدربين بأعلى كفاءة يضمنوا التميز في كل مرحلة من التحليل والتقارير.']];
-  $('#pillars').innerHTML = P.map(([i, t, d], k) => `<div class="svc rv" style="--d:${k}"><div class="ico">${i}</div><h3>${t}</h3><p>${d}</p></div>`).join('');
+  const drawP = () => { $('#pillars').innerHTML = P.map(([i, t, d], k) => `<div class="svc rv" style="--d:${k}"><div class="ico">${i}</div><h3>${t}</h3><p>${d}</p></div>`).join(''); };
+  drawP();
   $('#pillars').addEventListener('pointermove', e => { const c = e.target.closest('.svc'); if (!c) return; const r = c.getBoundingClientRect(); c.style.setProperty('--mx', e.clientX - r.left + 'px'); c.style.setProperty('--my', e.clientY - r.top + 'px'); });
   init();
+  /* content edited in the app's dashboard ("من نحن") replaces the built-in copy once it loads */
+  const esc = v => String(v ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const applyAbout = () => {
+    const A = window.TL_ABOUT;
+    if (!A) return;
+    if (A.tagline) $('.ihero .lead').textContent = A.tagline;
+    const st = document.querySelectorAll('.stats .stat strong');
+    TL_LIVE.setCounter(st[0], A.founded); TL_LIVE.setCounter(st[1], A.branches); TL_LIVE.setCounter(st[2], A.cases);
+    const nb = TL_MAP.parseStat(A.branches);
+    if (nb) document.querySelectorAll('#story h2, #tl .ev h3').forEach(h => { h.textContent = h.textContent.replace(/\d+ فرع/, nb.n + ' فرع'); });
+    const ps = document.querySelectorAll('#story > .rv > p');
+    A.story.forEach((t, k) => { if (t && ps[k]) ps[k].textContent = t; });
+    const icons = [ic.shield, ic.heart, ic.clock, ic.star];
+    const pl = A.pillars.filter(p => p.title);
+    if (pl.length) { P.splice(0, P.length, ...pl.map((p, k) => [icons[k % icons.length], esc(p.title), esc(p.desc)])); drawP(); }
+    const team = A.team.filter(m => m.name);
+    if (team.length) $('.team').innerHTML = team.map((m, k) => `<div class="mem rv tilt" style="--d:${k}"><div class="ph">${m.photo_url ? `<img src="${esc(m.photo_url)}" alt="${esc(m.name)}">` : ''}</div><div class="t"><h3>${esc(m.name)}</h3><p>${esc(m.title)}</p></div></div>`).join('');
+    const logos = A.accreditations.filter(a => a.logo_url);
+    if (logos.length) $('.trust .logos').innerHTML = logos.map(a => `<img src="${esc(a.logo_url)}" alt="${esc(a.name)}">`).join('');
+    init();
+  };
+  if (window.TL_LIVE) { TL_LIVE.on('about', applyAbout); TL_LIVE.loadAbout(); }
   /* timeline line fills with scroll */
   const tl = $('#tl'), fill = $('#tlFill');
   const f = () => { const r = tl.getBoundingClientRect(); fill.style.height = Math.max(0, Math.min(r.height - 12, innerHeight * .65 - r.top)) + 'px'; };

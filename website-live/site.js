@@ -84,11 +84,12 @@
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .12 });
   const co = new IntersectionObserver(es => es.forEach(e => {
     if (!e.isIntersecting) return; co.unobserve(e.target);
-    const el = e.target, to = +el.dataset.count, suf = el.dataset.suffix || '', plain = el.dataset.plain, t0 = performance.now();
-    const tick = t => { const k = Math.min(1, (t - t0) / 1600), v = Math.round(to * (1 - Math.pow(1 - k, 4)));
-      el.textContent = (plain ? v : v.toLocaleString('en')) + (k === 1 ? suf : ''); if (k < 1) requestAnimationFrame(tick); };
-    reduce ? (el.textContent = to + suf) : requestAnimationFrame(tick);
-    setTimeout(() => { el.textContent = (plain ? to : to.toLocaleString('en')) + suf; }, 1800);
+    /* target and suffix are re-read every frame: the dashboard value can arrive mid-animation */
+    const el = e.target, to = () => +el.dataset.count, suf = () => el.dataset.suffix || '', plain = el.dataset.plain, t0 = performance.now();
+    const tick = t => { const k = Math.min(1, (t - t0) / 1600), v = Math.round(to() * (1 - Math.pow(1 - k, 4)));
+      el.textContent = (plain ? v : v.toLocaleString('en')) + (k === 1 ? suf() : ''); if (k < 1) requestAnimationFrame(tick); };
+    reduce ? (el.textContent = to() + suf()) : requestAnimationFrame(tick);
+    setTimeout(() => { el.textContent = (plain ? to() : to().toLocaleString('en')) + suf(); }, 1800);
   }), { threshold: .6 });
 
   const tilt = (el, max) => {
