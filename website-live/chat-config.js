@@ -1,0 +1,1 @@
+window.TL_CHAT_CONFIG={"url":"https://thghrkzeyfinbspaascz.supabase.co","key":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRoZ2hya3pleWZpbmJzcGFhc2N6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc2NDQ5ODIsImV4cCI6MjEwMzIyMDk4Mn0.K_8CswYjceyOfu4R0Tfved3Z53wLF_jKaFEkRhwQdAI"};

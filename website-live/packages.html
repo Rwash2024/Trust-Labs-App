@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="description" content="باقات الفحص الشامل وأكثر من 1,100 تحليل بأسعارها في معمل ترست. ابحث عن تحليلك واعرف التحضير المطلوب."><link rel="canonical" href="https://www.trustlabseg.com/packages.html"><meta property="og:type" content="website"><meta property="og:site_name" content="Trust Labs | معمل ترست"><meta property="og:locale" content="ar_EG"><meta property="og:title" content="الباقات والتحاليل | Trust Labs"><meta property="og:description" content="باقات الفحص الشامل وأكثر من 1,100 تحليل بأسعارها في معمل ترست. ابحث عن تحليلك واعرف التحضير المطلوب."><meta property="og:url" content="https://www.trustlabseg.com/packages.html"><meta property="og:image" content="https://www.trustlabseg.com/img/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#3CAF64"><link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png"><link rel="apple-touch-icon" href="/img/apple-touch-icon.png"><script async src="https://www.googletagmanager.com/gtag/js?id=G-0YNZ4YQL9C"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-0YNZ4YQL9C',{anonymize_ip:true});</script><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الباقات والتحاليل | Trust Labs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<script>document.documentElement.classList.add('js')</script>
+<meta name="color-scheme" content="light"><link rel="stylesheet" href="site.css"><link rel="stylesheet" href="inner.css">
+</head>
+<body data-page="packages">
+<main>
+<section class="ihero" data-deco style="padding-bottom:60px"><div class="wrap">
+  <div class="crumbs"><a href="index.html">الرئيسية</a> / <span>الباقات والتحاليل</span></div>
+  <h1>باقات فحص <em style="font-style:normal;color:var(--primary-dark)">على مقاسك</em></h1>
+  <p class="lead">اختار باقة جاهزة، أو دوّر على أي تحليل من أكتر من 1,100 تحليل واحجزه لوحده.</p>
+  <div class="search"><input id="q" type="search" placeholder="ابحث باسم التحليل أو الباقة (مثال: Vitamin D، CBC، سكر، غدة)" autocomplete="off" aria-label="بحث في التحاليل والباقات"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></div>
+</div></section>
+
+<section style="padding-block:50px 90px"><div class="wrap">
+  <div class="pills" id="pills"></div>
+  <div id="pkHead" class="subhead"></div>
+  <div class="pk-grid swap" id="grid"></div>
+  <div id="tHead" class="subhead" style="margin-top:44px"></div>
+  <div class="tgrid" id="tgrid"></div>
+  <button class="btn tgl" id="tmore" style="margin:20px auto 0;display:none"></button>
+</div></section>
+</main>
+
+<script src="data.js"></script><script src="tests-data.js"></script><script src="site.js"></script><script src="minicart.js"></script><script src="extras.js"></script><script src="chat-config.js"></script><script src="chat.js"></script><script src="vl.js"></script>
+<script>
+(() => {
+  const { $, ic, cart, say, fly, init } = TL, pk = TL_DATA.packages, TT = window.TL_TESTS;
+  const singles = TT.all.map(([c, n, p]) => ({ id: 't' + c, name: n, price: p, code: c }));
+  const byId = new Map(singles.map(x => [x.id, x]));
+  const popular = TT.popular.map(c => byId.get('t' + c)).filter(Boolean);
+  const norm = s => s.toLowerCase().replace(/[^a-z0-9؀-ۿ]+/g, ' ').trim();
+  const idx = singles.map(x => ({ x, k: norm(x.name) }));
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  /* common abbreviations + Arabic words -> the English names used in the catalog */
+  const alias = [['cbc', 'complete blood picture'], ['صورة دم', 'complete blood picture'], ['سكر تراكمي', 'hba1c'], ['سكر', 'glucose'], ['السكر', 'glucose'], ['فيتامين د', 'vitamin d'], ['فيتامين ب12', 'vitamin b12'], ['فيتامين', 'vitamin'],
+    ['الغدة الدرقية', 'thyroid'], ['غدة', 'thyroid'], ['وظائف كبد', 'alt ast bilirubin'], ['كبد', 'liver'], ['وظائف كلى', 'creatinine urea'], ['كلى', 'creatinine'], ['كوليسترول', 'cholesterol'], ['دهون', 'lipid'],
+    ['بول', 'urine'], ['براز', 'stool'], ['حديد', 'iron'], ['انيميا', 'ferritin'], ['أنيميا', 'ferritin'], ['حمل', 'hcg'], ['هرمون', 'hormone'], ['صفراء', 'bilirubin'], ['حمض اليوريك', 'uric'], ['نقرس', 'uric'], ['كالسيوم', 'calcium'], ['زلال', 'albumin'], ['سيولة', 'pt inr'], ['تجلط', 'pt inr'], ['فيروس', 'hcv hbs']];
+  const expand = q => { const s = q.trim().toLowerCase(), hit = alias.filter(([k]) => s.includes(k)).sort((a, b) => b[0].length - a[0].length)[0]; return hit ? s.replace(hit[0], hit[1]) : s; };
+  const findTests = q => {
+    const nq = norm(expand(q)), toks = nq.split(' ').filter(Boolean); if (!toks.length) return [];
+    const wordHit = (k, t) => t.length === 1 ? (' ' + k + ' ').includes(' ' + t + ' ') : (' ' + k).includes(' ' + t) || (t.length >= 3 && k.includes(t));
+    const pop = new Set(popular.map(p => p.id));
+    const sc = i => (i.k.includes(nq) ? 0 : 10) + (i.k.startsWith(toks[0]) ? 0 : 3) + (pop.has(i.x.id) ? -4 : 0) + i.k.length / 100;
+    return idx.filter(i => toks.every(t => wordHit(i.k, t))).sort((a, b) => sc(a) - sc(b)).map(i => i.x);
+  };
+  const hl = name => { let h = esc(name); norm(expand(S.q)).split(' ').filter(Boolean).forEach(t => { h = h.replace(new RegExp('(' + t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')(?![^<]*>)', 'ig'), '<mark>$1</mark>'); }); return h; };
+
+  const groups = [['all', 'الكل', () => true], ['full', 'الفحص الشامل', p => p.count >= 10], ['small', 'باقات صغيرة', p => p.count < 10], ['fert', 'الخصوبة', p => /الخصوبة/.test(p.name)]];
+  const S = { g: 'all', q: '', limit: 24 };
+  const pills = $('#pills'), grid = $('#grid'), tgrid = $('#tgrid');
+
+  const draw = () => {
+    const has = !!norm(S.q), qq = S.q.trim().toLowerCase(), eq = expand(S.q);
+    const onlyTests = S.g === 'tests';
+    pills.innerHTML = groups.map(([k, t, f]) => `<button class="pill" aria-pressed="${S.g === k}" data-k="${k}">${t}<small>${pk.filter(f).length}</small></button>`).join('')
+      + `<button class="pill" aria-pressed="${onlyTests}" data-k="tests">التحاليل المنفردة<small>${singles.length.toLocaleString('en')}</small></button>`;
+
+    /* packages: match by package name or any test inside it */
+    let plist = onlyTests ? [] : pk.filter(groups.find(x => x[0] === S.g)[2]);
+    if (has) plist = plist.filter(p => p.name.toLowerCase().includes(qq) || p.tests.some(t => norm(t).includes(norm(eq))));
+    $('#pkHead').innerHTML = plist.length && !onlyTests ? `<h3>الباقات <small>${plist.length}</small></h3>` : '';
+    grid.innerHTML = plist.map((p, i) => `
+      <article class="pk tilt" style="--i:${i}" data-id="${p.id}">
+        <span class="tier"></span>
+        <div class="top"><h3>${p.name}</h3><span class="cnt">${p.count} تحليل</span></div>
+        <div class="pr">${p.price.toLocaleString('en')} <small>ج.م</small></div>
+        <div class="chips">${p.tests.map((t, j) => `<span style="--i:${j}">${t}</span>`).join('')}</div>
+        <div class="acts">
+          <button class="btn tgl" data-t="${p.id}">التفاصيل</button>
+          <button class="btn btn-primary ${cart.has(p.id) ? 'added' : ''}" data-a="${p.id}">${cart.has(p.id) ? ic.check + ' تمت الإضافة' : ic.plus + ' أضف للحجز'}</button>
+        </div>
+      </article>`).join('');
+
+    /* individual tests: shown when searching, on the tests pill, or as a "popular" strip under the packages */
+    const showTests = has || onlyTests || S.g === 'all';
+    let tlist = has ? findTests(S.q) : popular;
+    const total = tlist.length, shown = tlist.slice(0, S.limit);
+    $('#tHead').innerHTML = showTests ? `<h3>${has ? 'تحاليل منفردة' : 'تحاليل منفردة شائعة'} <small>${has ? total.toLocaleString('en') + ' نتيجة' : 'دوّر فوق على أي تحليل من ' + singles.length.toLocaleString('en')}</small></h3>` : '';
+    tgrid.innerHTML = showTests ? shown.map((t, k) => `<button class="tr" style="--i:${Math.min(k, 12)}" aria-pressed="${cart.has(t.id)}" data-id="${t.id}"><span class="tn"><b>${has ? hl(t.name) : esc(t.name)}</b><small>كود ${t.code}</small></span><span class="tp">${t.price.toLocaleString('en')} ج.م</span><span class="tk">${cart.has(t.id) ? '✓' : '+'}</span></button>`).join('') : '';
+    const left = total - shown.length, more = $('#tmore');
+    more.style.display = showTests && left > 0 ? 'block' : 'none'; more.textContent = `عرض ${Math.min(24, left)} تحليل كمان (فاضل ${left.toLocaleString('en')})`;
+
+    if (has && !plist.length && !total) { tgrid.innerHTML = '<p class="empty">مفيش تحليل ولا باقة بالاسم ده. جرّب الاسم بالإنجليزي، أو كلّمنا على 16183.</p>'; }
+    init(grid);
+  };
+
+  pills.addEventListener('click', e => { const b = e.target.closest('.pill'); if (b) { S.g = b.dataset.k; S.limit = 24; draw(); } });
+  $('#q').addEventListener('input', e => { S.q = e.target.value; S.limit = 24; draw(); });
+  $('#tmore').addEventListener('click', () => { S.limit += 24; draw(); });
+  grid.addEventListener('click', e => {
+    const t = e.target.closest('[data-t]'), a = e.target.closest('[data-a]');
+    if (t) { const c = t.closest('.pk'); c.classList.toggle('open'); t.textContent = c.classList.contains('open') ? 'إخفاء' : 'التفاصيل'; }
+    if (a) { const p = pk.find(x => x.id === a.dataset.a);
+      if (cart.has(p.id)) { cart.remove(p.id); say('اتشالت من الحجز'); } else { cart.add({ id: p.id, name: 'باقة ' + p.name, price: p.price }); fly(a); say('اتضافت للحجز'); } }
+  });
+  tgrid.addEventListener('click', e => {
+    const b = e.target.closest('.tr'); if (!b) return; const t = byId.get(b.dataset.id);
+    if (cart.has(t.id)) { cart.remove(t.id); say('اتشال من الحجز'); } else { cart.add({ id: t.id, name: t.name, price: t.price }); fly(b); say('اتضاف: ' + t.name); }
+  });
+  /* redraw when the cart changes anywhere, keeping which package cards are expanded */
+  addEventListener('tl-cart', () => { const open = [...document.querySelectorAll('.pk.open')].map(c => c.dataset.id), y = scrollY; draw(); open.forEach(id => { const c = document.querySelector(`.pk[data-id="${id}"]`); if (c) { c.classList.add('open'); c.querySelector('[data-t]').textContent = 'إخفاء'; } }); scrollTo(0, y); });
+  draw();
+})();
+</script>
+</body>
+</html>

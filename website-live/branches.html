@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="description" content="19 فرع لمعمل ترست في القاهرة والجيزة والفيوم وبني سويف والغردقة وشرم الشيخ. العناوين ومواعيد العمل وأرقام التليفون."><link rel="canonical" href="https://www.trustlabseg.com/branches.html"><meta property="og:type" content="website"><meta property="og:site_name" content="Trust Labs | معمل ترست"><meta property="og:locale" content="ar_EG"><meta property="og:title" content="فروعنا | Trust Labs"><meta property="og:description" content="19 فرع لمعمل ترست في القاهرة والجيزة والفيوم وبني سويف والغردقة وشرم الشيخ. العناوين ومواعيد العمل وأرقام التليفون."><meta property="og:url" content="https://www.trustlabseg.com/branches.html"><meta property="og:image" content="https://www.trustlabseg.com/img/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#3CAF64"><link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png"><link rel="apple-touch-icon" href="/img/apple-touch-icon.png"><script async src="https://www.googletagmanager.com/gtag/js?id=G-0YNZ4YQL9C"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-0YNZ4YQL9C',{anonymize_ip:true});</script><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>فروعنا | Trust Labs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<script>document.documentElement.classList.add('js')</script>
+<meta name="color-scheme" content="light"><link rel="stylesheet" href="site.css"><link rel="stylesheet" href="inner.css">
+</head>
+<body data-page="branches">
+<main>
+<section class="ihero" data-deco style="padding-bottom:60px"><div class="wrap">
+  <div class="crumbs"><a href="index.html">الرئيسية</a> / <span>فروعنا</span></div>
+  <h1><span id="cnt" data-count="19">0</span> فرع <em style="font-style:normal;color:var(--primary-dark)">قريبين منك</em></h1>
+  <p class="lead">القاهرة والجيزة والفيوم وبني سويف والغردقة وشرم الشيخ. والحالة (مفتوح/مغلق) بتتحدث لحظيًا على حسب الساعة دلوقتي.</p>
+  <div class="search"><input id="q" type="search" placeholder="ابحث باسم الفرع أو المنطقة (مثال: المهندسين)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></div>
+</div></section>
+<section style="padding-block:50px 90px"><div class="wrap">
+  <div class="pills" id="pills"></div>
+  <div class="br2 swap" id="grid"></div>
+</div></section>
+</main>
+<script src="data.js"></script><script src="site.js"></script><script src="minicart.js"></script><script src="extras.js"></script><script src="chat-config.js"></script><script src="chat.js"></script><script src="vl.js"></script>
+<script>
+(() => {
+  const { $, ic, init } = TL, G = TL_DATA.branches;
+  let gov = 'all', q = '';
+  /* is the branch open right now? parse "السبت - الخميس: 8ص - 11م | الجمعة: إجازة" */
+  const h24 = (n, ap) => { n = +n; return ap === 'م' ? (n === 12 ? 12 : n + 12) : (n === 12 ? 0 : n); };
+  const status = hours => {
+    const now = new Date(new Date().toLocaleString('en-US', { timeZone: 'Africa/Cairo' })), d = now.getDay(), hr = now.getHours() + now.getMinutes() / 60;
+    const part = d === 5 ? (hours.split('|')[1] || '') : hours.split('|')[0];
+    const m = part.match(/(\d+)\s*(ص|م)\s*-\s*(\d+)\s*(ص|م)/);
+    if (!m) return { on: false, t: 'مغلق اليوم' };
+    const a = h24(m[1], m[2]), b = h24(m[3], m[4]);
+    return hr >= a && hr < b ? { on: true, t: 'مفتوح الآن' } : { on: false, t: 'مغلق الآن' };
+  };
+  const all = G.flatMap(x => x.list.map(b => ({ ...b, gov: x.gov })));
+  const pills = $('#pills'), grid = $('#grid');
+  const draw = () => {
+    const govs = [['all', 'الكل', all.length], ...G.map(x => [x.gov, x.gov, x.list.length])];
+    pills.innerHTML = govs.map(([k, t, n]) => `<button class="pill" aria-pressed="${k === gov}" data-k="${k}">${t}<small>${n}</small></button>`).join('');
+    const qq = q.trim();
+    const list = all.filter(b => (gov === 'all' || b.gov === gov) && (!qq || (b.name + b.address).includes(qq)));
+    grid.innerHTML = list.length ? list.map((b, i) => { const s = status(b.hours); return `
+      <article class="bc tilt" style="--i:${i}">
+        <span class="gv">${b.gov}</span>
+        <h3>${b.name}</h3>
+        <span class="st ${s.on ? 'on' : 'off'}"><i></i>${s.t}</span>
+        <p>${b.address}</p>
+        <div class="hrs">${b.hours}</div>
+        <div class="links"><a href="tel:${b.phone}">${ic.phone}اتصل</a><a href="${b.maps}" target="_blank" rel="noopener">${ic.pin}الخريطة</a></div>
+      </article>`; }).join('') : '<p class="empty">مفيش فرع بالاسم ده.</p>';
+    init(grid);
+  };
+  pills.addEventListener('click', e => { const b = e.target.closest('.pill'); if (b) { gov = b.dataset.k; draw(); } });
+  $('#q').addEventListener('input', e => { q = e.target.value; draw(); });
+  draw();
+})();
+</script>
+</body>
+</html>

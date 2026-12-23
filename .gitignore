@@ -37,3 +37,6 @@ android/*
 *.jks
 *.aab
 *.apk
+
+# website deploy link (Vercel CLI)
+website-live/.vercel

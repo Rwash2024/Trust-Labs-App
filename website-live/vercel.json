@@ -1,0 +1,252 @@
+{
+  "redirects": [
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "trustlabseg.com"
+        }
+      ],
+      "destination": "https://www.trustlabseg.com/",
+      "permanent": true
+    },
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "trustlabseg.com"
+        }
+      ],
+      "destination": "https://www.trustlabseg.com/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "page_id",
+          "value": "247"
+        }
+      ],
+      "destination": "/about.html",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "page_id",
+          "value": "252"
+        }
+      ],
+      "destination": "/contact.html",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "page_id",
+          "value": "254"
+        }
+      ],
+      "destination": "/trust-card.html",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "page_id",
+          "value": "256"
+        }
+      ],
+      "destination": "/contact.html",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "page_id",
+          "value": "2869"
+        }
+      ],
+      "destination": "/branches.html",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "page_id",
+          "value": "3018"
+        }
+      ],
+      "destination": "/packages.html",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "page_id",
+          "value": "3031"
+        }
+      ],
+      "destination": "/contact.html",
+      "permanent": true
+    },
+    {
+      "source": "/about-us",
+      "destination": "/about.html",
+      "permanent": true
+    },
+    {
+      "source": "/about-us/",
+      "destination": "/about.html",
+      "permanent": true
+    },
+    {
+      "source": "/trust-card",
+      "destination": "/trust-card.html",
+      "permanent": true
+    },
+    {
+      "source": "/trust-card/",
+      "destination": "/trust-card.html",
+      "permanent": true
+    },
+    {
+      "source": "/contact-us",
+      "destination": "/contact.html",
+      "permanent": true
+    },
+    {
+      "source": "/contact-us/",
+      "destination": "/contact.html",
+      "permanent": true
+    },
+    {
+      "source": "/services",
+      "destination": "/contact.html",
+      "permanent": true
+    },
+    {
+      "source": "/services/",
+      "destination": "/contact.html",
+      "permanent": true
+    },
+    {
+      "source": "/locations",
+      "destination": "/branches.html",
+      "permanent": true
+    },
+    {
+      "source": "/locations/",
+      "destination": "/branches.html",
+      "permanent": true
+    },
+    {
+      "source": "/careers",
+      "destination": "/contact.html",
+      "permanent": true
+    },
+    {
+      "source": "/careers/",
+      "destination": "/contact.html",
+      "permanent": true
+    },
+    {
+      "source": "/offers-precautions",
+      "destination": "/packages.html",
+      "permanent": true
+    },
+    {
+      "source": "/offers-precautions/",
+      "destination": "/packages.html",
+      "permanent": true
+    },
+    {
+      "source": "/prerequisites-packages",
+      "destination": "/packages.html",
+      "permanent": true
+    },
+    {
+      "source": "/prerequisites-packages/",
+      "destination": "/packages.html",
+      "permanent": true
+    },
+    {
+      "source": "/latepoint-booking",
+      "destination": "/booking.html",
+      "permanent": true
+    },
+    {
+      "source": "/latepoint-booking/",
+      "destination": "/booking.html",
+      "permanent": true
+    },
+    {
+      "source": "/customer-cabinet",
+      "destination": "https://app.trustlabseg.com/",
+      "permanent": true
+    },
+    {
+      "source": "/customer-cabinet/",
+      "destination": "https://app.trustlabseg.com/",
+      "permanent": true
+    },
+    {
+      "source": "/privacy-policy",
+      "destination": "/privacy.html",
+      "permanent": true
+    },
+    {
+      "source": "/privacy-policy/",
+      "destination": "/privacy.html",
+      "permanent": true
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=()"
+        }
+      ]
+    },
+    {
+      "source": "/img/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=2592000"
+        }
+      ]
+    }
+  ]
+}
