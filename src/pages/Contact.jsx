@@ -15,9 +15,9 @@ import {
 import logoWhiteFull from '@client/logo-white-full.png'
 import { parseHours } from '../lib/hours'
 import './Contact.css'
+import useSiteNumbers from '../lib/useSiteNumbers'
 
 const insuranceMessage = encodeURIComponent('السلام عليكم، ممكن استفسر عن حاجه؟')
-const whatsappUrl = `https://wa.me/${brand.whatsapp}?text=${insuranceMessage}`
 
 const socialLinks = [
   { label: 'فيسبوك', href: brand.social?.facebook, Icon: FacebookIcon },
@@ -26,6 +26,8 @@ const socialLinks = [
 ].filter((link) => link.href)
 
 export default function Contact() {
+  const { hotline, whatsapp } = useSiteNumbers()
+  const whatsappUrl = `https://wa.me/${whatsapp}?text=${insuranceMessage}`
   return (
     <div className="contact">
       <section className="contact__hero">
@@ -40,18 +42,18 @@ export default function Contact() {
       </section>
 
       <div className="contact__list">
-        <a className="contact__card" href={`tel:${brand.hotline}`}>
+        <a className="contact__card" href={`tel:${hotline}`}>
           <span className="contact__card-icon">
             <PhoneIcon color="#fff" />
           </span>
           <span className="contact__card-info">
             <span className="contact__card-title">الخط الساخن</span>
-            <span className="contact__card-value">{brand.hotline}</span>
+            <span className="contact__card-value">{hotline}</span>
           </span>
           <ArrowIcon className="contact__card-arrow" />
         </a>
 
-        {brand.whatsapp && (
+        {whatsapp && (
           <a className="contact__card" href={whatsappUrl} target="_blank" rel="noreferrer">
             <span className="contact__card-icon contact__card-icon--whatsapp">
               <WhatsAppIcon />

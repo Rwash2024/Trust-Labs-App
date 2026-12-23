@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { ShieldIcon } from '../components/icons'
 import './Terms.css'
+import useSiteNumbers from '../lib/useSiteNumbers'
 
 const EMAIL = 'info@trustlabseg.com'
 const HOTLINE = '16183'
@@ -40,6 +41,7 @@ const sections = [
 ]
 
 export default function DeleteData() {
+  const { hotline } = useSiteNumbers()
   return (
     <div className="terms">
       <section className="terms__hero">
@@ -63,7 +65,7 @@ export default function DeleteData() {
           <p className="terms__section-text">
             <a href={mailto}>ابعت طلب الحذف بالإيميل</a>
             {' · '}
-            <a href={`tel:${HOTLINE}`}>اتصل بالخط الساخن {HOTLINE}</a>
+            <a href={`tel:${hotline}`}>اتصل بالخط الساخن {hotline}</a>
           </p>
           <p className="terms__section-text">
             للتفاصيل عن البيانات اللي بنجمعها، شوف <Link to="/privacy">سياسة الخصوصية</Link>.

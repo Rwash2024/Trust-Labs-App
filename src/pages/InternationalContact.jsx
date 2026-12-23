@@ -12,9 +12,9 @@ import {
 import logoWhiteFull from '@client/logo-white-full.png'
 import InternationalNav from '../components/InternationalNav'
 import './Contact.css'
+import useSiteNumbers from '../lib/useSiteNumbers'
 
 const insuranceMessage = encodeURIComponent('Hello, I have a question about Trust Labs.')
-const whatsappUrl = `https://wa.me/201277610492?text=${insuranceMessage}`
 
 const socialLinks = [
   { label: 'Facebook', href: 'https://www.facebook.com/TrustLabsEgypt', Icon: FacebookIcon },
@@ -23,6 +23,8 @@ const socialLinks = [
 ]
 
 export default function InternationalContact() {
+  const { hotline, whatsapp } = useSiteNumbers()
+  const whatsappUrl = `https://wa.me/${whatsapp}?text=${insuranceMessage}`
   return (
     <div className="contact" dir="ltr" lang="en">
       <section className="contact__hero">
@@ -37,13 +39,13 @@ export default function InternationalContact() {
       </section>
 
       <div className="contact__list">
-        <a className="contact__card" href="tel:16183">
+        <a className="contact__card" href={`tel:${hotline}`}>
           <span className="contact__card-icon">
             <PhoneIcon color="#fff" />
           </span>
           <span className="contact__card-info">
             <span className="contact__card-title">Hotline</span>
-            <span className="contact__card-value">16183</span>
+            <span className="contact__card-value">{hotline}</span>
           </span>
           <ArrowIcon className="contact__card-arrow" />
         </a>

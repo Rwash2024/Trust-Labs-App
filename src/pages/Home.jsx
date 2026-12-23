@@ -13,6 +13,7 @@ import logoWhiteFull from '@client/logo-white-full.png'
 import { staticPartnerLogos } from '@client/data/partners'
 import '../styles/modal.css'
 import './Home.css'
+import useSiteNumbers from '../lib/useSiteNumbers'
 
 const insuranceMessage = encodeURIComponent('السلام عليكم، عندي استفسار بخصوص موافقات التأمين الطبي.')
 const whatsappUrl = `https://wa.me/${brand.whatsapp}?text=${insuranceMessage}`
@@ -56,6 +57,9 @@ const quickLinks = [
 ].filter((link) => link.to || brand.whatsapp)
 
 export default function Home() {
+  const { whatsapp } = useSiteNumbers()
+  // insurance WhatsApp follows the "محتوى الموقع" tab; the rest of quickLinks is fixed
+  const links = quickLinks.map((l) => (l.href === whatsappUrl ? { ...l, href: `https://wa.me/${whatsapp}?text=${insuranceMessage}` } : l))
   const [featuredTests, setFeaturedTests] = useState([])
   const [partnerLogos, setPartnerLogos] = useState(staticPartnerLogos)
   const [modalTest, setModalTest] = useState(null)
@@ -126,7 +130,7 @@ export default function Home() {
         <h2 className="home__section-title">إيه اللي محتاجه؟</h2>
 
         <div className="home__grid">
-          {quickLinks.map(({ to, href, label, Icon }) =>
+          {links.map(({ to, href, label, Icon }) =>
             href ? (
               <a className="home__card" key={label} href={href} target="_blank" rel="noreferrer">
                 <span className="home__card-icon">
