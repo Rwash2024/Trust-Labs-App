@@ -38,7 +38,29 @@
     fire('branches');
   }
 
-  const api = { loadTable, on, fire, loadBranches };
+  /* a test saved in the cart earlier must not keep its old price (cart ids for tests are 't' + code) */
+  function refreshCartPrices(all) {
+    try {
+      const price = new Map(all.map(([code, , p]) => ['t' + code, p]));
+      const cart = JSON.parse(root.localStorage.getItem('tl_mock_cart')) || [];
+      cart.forEach(it => { if (price.has(it.id)) it.price = price.get(it.id); });
+      root.localStorage.setItem('tl_mock_cart', JSON.stringify(cart));
+    } catch (e) {}
+  }
+
+  async function loadTests() {
+    const rows = await loadTable('tests_local?select=code,name,price,popular&order=name', { page: true });
+    const T = root.TL_TESTS;
+    if (!rows || !rows.length || !T || !Array.isArray(T.all)) return;
+    const live = M().mapTests(rows);
+    replace(T.all, live.all);
+    replace(T.popular, live.popular);
+    refreshCartPrices(live.all);
+    fire('tests');
+    fire('cart');
+  }
+
+  const api = { loadTable, on, fire, loadBranches, refreshCartPrices, loadTests };
   root.TL_LIVE = Object.assign(root.TL_LIVE || {}, api);
   if (typeof module !== 'undefined' && module.exports) module.exports = root.TL_LIVE;
 })(typeof window !== 'undefined' ? window : globalThis);

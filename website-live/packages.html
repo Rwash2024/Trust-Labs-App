@@ -27,7 +27,7 @@
 </div></section>
 </main>
 
-<script src="data.js"></script><script src="tests-data.js"></script><script src="site.js"></script><script src="minicart.js"></script><script src="extras.js"></script><script src="chat-config.js"></script><script src="chat.js"></script><script src="vl.js"></script>
+<script src="data.js"></script><script src="tests-data.js"></script><script src="chat-config.js"></script><script src="live-map.js"></script><script src="live-data.js"></script><script src="site.js"></script><script src="minicart.js"></script><script src="extras.js"></script><script src="chat.js"></script><script src="vl.js"></script>
 <script>
 (() => {
   const { $, ic, cart, say, fly, init } = TL, pk = TL_DATA.packages, TT = window.TL_TESTS;
@@ -104,6 +104,14 @@
     if (cart.has(t.id)) { cart.remove(t.id); say('اتشال من الحجز'); } else { cart.add({ id: t.id, name: t.name, price: t.price }); fly(b); say('اتضاف: ' + t.name); }
   });
   /* redraw when the cart changes anywhere, keeping which package cards are expanded */
+  /* tests and prices arrived from the admin dashboard: rebuild the lists (tl-cart, fired right after, redraws) */
+  addEventListener('tl-tests', () => {
+    singles.splice(0, singles.length, ...TT.all.map(([c, n, p]) => ({ id: 't' + c, name: n, price: p, code: c })));
+    byId.clear(); singles.forEach(x => byId.set(x.id, x));
+    popular.splice(0, popular.length, ...TT.popular.map(c => byId.get('t' + c)).filter(Boolean));
+    idx.splice(0, idx.length, ...singles.map(x => ({ x, k: norm(x.name) })));
+  });
+  if (window.TL_LIVE) TL_LIVE.loadTests();
   addEventListener('tl-cart', () => { const open = [...document.querySelectorAll('.pk.open')].map(c => c.dataset.id), y = scrollY; draw(); open.forEach(id => { const c = document.querySelector(`.pk[data-id="${id}"]`); if (c) { c.classList.add('open'); c.querySelector('[data-t]').textContent = 'إخفاء'; } }); scrollTo(0, y); });
   draw();
 })();

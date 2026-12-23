@@ -102,7 +102,7 @@
   <div class="rcpt" id="done" hidden></div>
 </div></section>
 </main>
-<script src="data.js"></script><script src="tests-data.js"></script><script src="site.js"></script><script src="minicart.js"></script><script src="extras.js"></script><script src="chat-config.js"></script><script src="booking-config.js"></script><script src="chat.js"></script><script src="vl.js"></script>
+<script src="data.js"></script><script src="tests-data.js"></script><script src="chat-config.js"></script><script src="live-map.js"></script><script src="live-data.js"></script><script src="site.js"></script><script src="minicart.js"></script><script src="extras.js"></script><script src="booking-config.js"></script><script src="chat.js"></script><script src="vl.js"></script>
 <script>
 (() => {
   const { $, $$, cart, say, fly, ic, confetti } = TL;
@@ -192,6 +192,15 @@
     $('#issL').textContent = S.cardType === 'insurance' ? 'اسم شركة التأمين (اختياري)' : 'اسم النادي (اختياري)'; $('#iss').placeholder = S.cardType === 'insurance' ? 'مثال: ميدنت، جي آي جي...' : 'مثال: النادي الأهلي...'; }));
   $('#ph').addEventListener('input', e => { e.target.value = cleanPhone(e.target.value); const er = e.target.value ? phoneError(e.target.value) : ''; $('#phE').hidden = !er; $('#phE').textContent = er; });
   addEventListener('tl-cart', () => { paintTests(); paintSum(); });
+  /* tests and prices arrived from the admin dashboard: rebuild the search lists (tl-cart, fired right after, repaints) */
+  addEventListener('tl-tests', () => {
+    singles.forEach(x => byId.delete(x.id));
+    singles.splice(0, singles.length, ...TT.all.map(([c, n, p]) => ({ id: 't' + c, name: n, price: p, kind: 'test', sub: 'كود ' + c })));
+    singles.forEach(x => byId.set(x.id, x));
+    popular.splice(0, popular.length, ...TT.popular.map(c => byId.get('t' + c)).filter(Boolean));
+    idx.splice(0, idx.length, ...[...packs, ...singles].map(x => ({ x, k: norm(x.name) })));
+  });
+  if (window.TL_LIVE) TL_LIVE.loadTests();
   /* packages arrived from the admin dashboard: rebuild the search lists */
   addEventListener('tl-packages', () => {
     packs.forEach(p => byId.delete(p.id));

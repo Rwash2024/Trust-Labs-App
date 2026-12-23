@@ -87,3 +87,28 @@ test('loadBranches replaces the list in place and fires tl-branches', async () =
   assert.equal(arr[0].gov, 'الجيزة');
   assert.deepEqual(events, ['tl-branches']);
 });
+
+const store = {};
+window.localStorage = global.localStorage = { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } };
+
+test('refreshCartPrices updates test prices', () => {
+  store.tl_mock_cart = JSON.stringify([{ id: 't259', name: 'Vit D', price: 1000 }, { id: 'golden-men', name: 'باقة', price: 4860 }]);
+  L.refreshCartPrices([['259', '25-Hydroxy Vitamin D', 1440]]);
+  const cart = JSON.parse(store.tl_mock_cart);
+  assert.equal(cart[0].price, 1440);
+  assert.deepEqual(cart[1], { id: 'golden-men', name: 'باقة', price: 4860 });
+});
+
+test('loadTests replaces arrays in place', async () => {
+  const all = [['1', 'old', 1]], popular = ['1'];
+  window.TL_TESTS = { all, popular };
+  store.tl_mock_cart = '[]';
+  events.length = 0;
+  global.fetch = respond([{ code: '259', name: '25-Hydroxy Vitamin D', price: 1440, popular: true }]);
+  await L.loadTests();
+  assert.equal(window.TL_TESTS.all, all);
+  assert.equal(window.TL_TESTS.popular, popular);
+  assert.deepEqual(all, [['259', '25-Hydroxy Vitamin D', 1440]]);
+  assert.deepEqual(popular, ['259']);
+  assert.deepEqual(events, ['tl-tests', 'tl-cart']);
+});
